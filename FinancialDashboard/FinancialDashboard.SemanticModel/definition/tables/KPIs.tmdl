@@ -1,0 +1,1318 @@
+table KPIs
+	lineageTag: bd9c0a12-f1b9-5a9d-b11e-6c0243bd9b6d
+
+	/// Company shown on the cards: the slicer selection, or the first company alphabetically.
+	measure 'Selected Company' = SELECTEDVALUE ( Companies[Company], MIN ( Companies[Company] ) )
+		displayFolder: 0. Info
+		lineageTag: 617f04ce-ec16-5a36-ae9b-017b5e51b86c
+
+	/// Fiscal year shown on the cards: the slicer selection, or the latest year in the CSV.
+	measure 'Selected Year' =
+			VAR _company = [Selected Company]
+			RETURN
+			    CALCULATE ( MAX ( Financials[Year] ), Companies[Company] = _company )
+		formatString: 0
+		displayFolder: 0. Info
+		lineageTag: 29c8f6ec-5997-56f1-9f87-9606bcbb4bbc
+
+	measure 'Dashboard Title' =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        ISBLANK ( _company ),
+			        "Annual Report KPI Dashboard - put a CSV in the data folder and click Refresh",
+			        _company & "  |  FY" & FORMAT ( _year, "0" ) & "  |  Annual Report KPIs"
+			    )
+		displayFolder: 0. Info
+		lineageTag: 02742db6-8f49-5035-a40a-ba9e01dab0d4
+
+	measure 'Years Loaded' =
+			VAR _company = [Selected Company]
+			RETURN
+			    CALCULATE ( DISTINCTCOUNT ( Financials[Year] ), REMOVEFILTERS ( Years ), Companies[Company] = _company )
+		formatString: 0
+		displayFolder: 0. Info
+		lineageTag: 6ad38795-7a96-522b-8b5c-3c8e8fb0b337
+
+	/// Raw value from the CSV (used by the Financial Statements matrix).
+	measure 'Reported Value' =
+			VAR _company = [Selected Company]
+			RETURN
+			    CALCULATE ( SUM ( Financials[Value] ), Companies[Company] = _company )
+		formatString: #,0.00
+		displayFolder: 0. Info
+		lineageTag: c634ec10-9f5c-5864-8cfb-14a9d19f49d2
+
+	/// Revenue as reported in the CSV for the selected company and year.
+	measure _Revenue =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "Revenue",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 00341993-1a31-5013-b5ab-58a56461eb08
+
+	/// Cost of Revenue as reported in the CSV for the selected company and year.
+	measure _CostOfRevenue =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "CostOfRevenue",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 21cb65ac-cc39-5eac-9bf3-1995229d1286
+
+	/// Gross Profit as reported in the CSV for the selected company and year.
+	measure _GrossProfit =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "GrossProfit",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: d24da5e7-dff5-5c80-816d-4b9b4ec16b44
+
+	/// SG&A Expenses as reported in the CSV for the selected company and year.
+	measure _SGA =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "SGA",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 52e53749-4e3a-5cd3-8136-d3a5b2518666
+
+	/// R&D Expenses as reported in the CSV for the selected company and year.
+	measure _RnD =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "RnD",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 6507760f-900e-57bc-b8f6-084b480a9a7f
+
+	/// Operating Expenses as reported in the CSV for the selected company and year.
+	measure _OperatingExpenses =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "OperatingExpenses",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: a8393dfc-c3b2-58e2-a22a-80741bfddd4a
+
+	/// Operating Income (EBIT) as reported in the CSV for the selected company and year.
+	measure _OperatingIncome =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "OperatingIncome",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 54bb2427-b7d9-5aba-ad08-8249e5c44fbc
+
+	/// Depreciation & Amortization as reported in the CSV for the selected company and year.
+	measure _DepreciationAmortization =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "DepreciationAmortization",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 8724240b-fcb0-50ba-b2b9-4c5ed3e3e15a
+
+	/// EBITDA as reported in the CSV for the selected company and year.
+	measure _EBITDA =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "EBITDA",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 26f90050-0efe-5c76-bf3d-bc0b8343b137
+
+	/// Interest Expense as reported in the CSV for the selected company and year.
+	measure _InterestExpense =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "InterestExpense",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 864f79ff-33a7-5cfe-a73f-340abb1b549d
+
+	/// Pre-Tax Income as reported in the CSV for the selected company and year.
+	measure _PretaxIncome =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "PretaxIncome",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: e82b6572-282a-5eac-b7cf-1bc0362ed1f9
+
+	/// Income Tax Expense as reported in the CSV for the selected company and year.
+	measure _IncomeTax =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "IncomeTax",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 6c4db608-3f13-5d2c-8372-80665e95da12
+
+	/// Net Income as reported in the CSV for the selected company and year.
+	measure _NetIncome =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "NetIncome",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 45fb1445-484a-57ee-905e-356d01809a53
+
+	/// EPS (Basic) as reported in the CSV for the selected company and year.
+	measure _EPSBasic =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "EPSBasic",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: fc4b0162-ebf9-5413-af72-8dd2d5010841
+
+	/// EPS (Diluted) as reported in the CSV for the selected company and year.
+	measure _EPSDiluted =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "EPSDiluted",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 8c8b772f-d919-5f31-92ff-4a9685438879
+
+	/// Weighted Avg. Shares (Basic) as reported in the CSV for the selected company and year.
+	measure _SharesBasic =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "SharesBasic",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 8f66f5df-4bf0-55ba-8c13-fbfdc9f12293
+
+	/// Weighted Avg. Shares (Diluted) as reported in the CSV for the selected company and year.
+	measure _SharesDiluted =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "SharesDiluted",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: fba0cf84-9149-5206-a37d-efe66c35431d
+
+	/// Cash & Equivalents as reported in the CSV for the selected company and year.
+	measure _Cash =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "Cash",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: bab86a74-eb44-5583-bd62-d58a7cbfb111
+
+	/// Short-Term Investments as reported in the CSV for the selected company and year.
+	measure _ShortTermInvestments =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "ShortTermInvestments",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: b835ae33-8302-5c6a-9bab-b4106d6976cc
+
+	/// Accounts Receivable as reported in the CSV for the selected company and year.
+	measure _AccountsReceivable =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "AccountsReceivable",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 64d19177-5d09-5c66-a756-26787974f84b
+
+	/// Inventory as reported in the CSV for the selected company and year.
+	measure _Inventory =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "Inventory",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 0ea8f822-c194-5b20-b122-241deaf7ea0f
+
+	/// Current Assets as reported in the CSV for the selected company and year.
+	measure _CurrentAssets =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "CurrentAssets",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 30a611fd-4ed2-50ab-8327-32441565ce49
+
+	/// Property, Plant & Equipment as reported in the CSV for the selected company and year.
+	measure _PPE =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "PPE",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 3c4440c6-2cfb-54fd-8b56-85effda95386
+
+	/// Total Assets as reported in the CSV for the selected company and year.
+	measure _TotalAssets =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "TotalAssets",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 124ae8e3-f87f-58db-800c-86d2657732d4
+
+	/// Accounts Payable as reported in the CSV for the selected company and year.
+	measure _AccountsPayable =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "AccountsPayable",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: f80953d9-370d-57c1-814e-5eea326b725e
+
+	/// Current Liabilities as reported in the CSV for the selected company and year.
+	measure _CurrentLiabilities =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "CurrentLiabilities",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 9e302aeb-588e-572d-8d86-796fcafd5669
+
+	/// Short-Term Debt as reported in the CSV for the selected company and year.
+	measure _ShortTermDebt =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "ShortTermDebt",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 30e3e87c-d890-5838-a40e-026e5870811f
+
+	/// Long-Term Debt as reported in the CSV for the selected company and year.
+	measure _LongTermDebt =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "LongTermDebt",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: f5f41613-2876-5966-963e-6a9e41c6cf85
+
+	/// Total Debt as reported in the CSV for the selected company and year.
+	measure _TotalDebt =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "TotalDebt",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: de89e3cf-3797-5ed0-aed5-defbb7976587
+
+	/// Total Liabilities as reported in the CSV for the selected company and year.
+	measure _TotalLiabilities =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "TotalLiabilities",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 892e430e-e0b6-5f63-889b-916475401859
+
+	/// Total Equity as reported in the CSV for the selected company and year.
+	measure _TotalEquity =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "TotalEquity",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 143edd18-4175-55a8-a51f-2719053f66bb
+
+	/// Retained Earnings as reported in the CSV for the selected company and year.
+	measure _RetainedEarnings =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "RetainedEarnings",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 5d2484a9-8423-5243-8080-2b3e4527ac71
+
+	/// Operating Cash Flow as reported in the CSV for the selected company and year.
+	measure _OperatingCashFlow =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "OperatingCashFlow",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 8d31ae8d-46e5-59d9-8850-cce880bb5bbe
+
+	/// Capital Expenditure as reported in the CSV for the selected company and year.
+	measure _CapitalExpenditure =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "CapitalExpenditure",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 2f2dab4d-f945-5a72-a65c-5c809eddcc52
+
+	/// Free Cash Flow as reported in the CSV for the selected company and year.
+	measure _FreeCashFlow =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "FreeCashFlow",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: c9ce7923-20c4-5ea5-9d0c-8f4557e08ace
+
+	/// Investing Cash Flow as reported in the CSV for the selected company and year.
+	measure _InvestingCashFlow =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "InvestingCashFlow",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 0e917742-3530-56a3-b988-65d8e8d92b7a
+
+	/// Financing Cash Flow as reported in the CSV for the selected company and year.
+	measure _FinancingCashFlow =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "FinancingCashFlow",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 9a1df116-616a-5bf8-b595-b750d47a0d1a
+
+	/// Dividends Paid as reported in the CSV for the selected company and year.
+	measure _DividendsPaid =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "DividendsPaid",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 298c5f6a-31dd-5de6-a875-ec727e1b21e0
+
+	/// Share Buybacks as reported in the CSV for the selected company and year.
+	measure _ShareRepurchases =
+			VAR _company = [Selected Company]
+			VAR _year = [Selected Year]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _year ),
+			        CALCULATE (
+			            SUM ( Financials[Value] ),
+			            Financials[Metric] = "ShareRepurchases",
+			            Years[Year] = _year,
+			            Companies[Company] = _company
+			        )
+			    )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 9. Base line items
+		lineageTag: 1ba76bdd-ffb6-5bfb-8eb6-f3c696090081
+
+	measure Revenue = [_Revenue]
+		formatString: #,0
+		displayFolder: 1. Income Statement
+		lineageTag: bb40892d-59b4-561f-bbed-11bb32f13763
+
+	measure 'Cost of Revenue' = ABS ( [_CostOfRevenue] )
+		formatString: #,0
+		displayFolder: 1. Income Statement
+		lineageTag: 07fc44d5-d146-5641-a4c6-bcc94ca0ca93
+
+	/// Reported gross profit, otherwise Revenue - Cost of Revenue.
+	measure 'Gross Profit' =
+			COALESCE (
+			    [_GrossProfit],
+			    IF ( NOT ISBLANK ( [_Revenue] ) && NOT ISBLANK ( [_CostOfRevenue] ), [_Revenue] - ABS ( [_CostOfRevenue] ) )
+			)
+		formatString: #,0
+		displayFolder: 1. Income Statement
+		lineageTag: 1e777c1b-54a9-5c40-8c17-40218a900075
+
+	measure 'Gross Margin %' = DIVIDE ( [Gross Profit], [Revenue] )
+		formatString: 0.0%
+		displayFolder: 1. Income Statement
+		lineageTag: 70abaa00-8418-5066-b773-10ae6230def5
+
+	measure 'Operating Expenses' = ABS ( [_OperatingExpenses] )
+		formatString: #,0
+		displayFolder: 1. Income Statement
+		lineageTag: c9f958e3-b9d4-5834-b305-e4ef8318cf8b
+
+	/// Operating income (EBIT). Falls back to Gross Profit - Operating Expenses, then Pre-tax Income + Interest.
+	measure EBIT =
+			VAR _reported = [_OperatingIncome]
+			VAR _fromGrossProfit =
+			    IF ( NOT ISBLANK ( [Gross Profit] ) && NOT ISBLANK ( [_OperatingExpenses] ), [Gross Profit] - ABS ( [_OperatingExpenses] ) )
+			VAR _fromPretax =
+			    IF ( NOT ISBLANK ( [_PretaxIncome] ), [_PretaxIncome] + ABS ( [_InterestExpense] ) )
+			RETURN
+			    COALESCE ( _reported, _fromGrossProfit, _fromPretax )
+		formatString: #,0
+		displayFolder: 1. Income Statement
+		lineageTag: 413430e4-3304-5fa5-9def-a9cd7a7c1b58
+
+	measure 'Operating Margin %' = DIVIDE ( [EBIT], [Revenue] )
+		formatString: 0.0%
+		displayFolder: 1. Income Statement
+		lineageTag: 729b032b-b192-5093-9bcb-e6a85f9dd09f
+
+	measure 'Depreciation & Amortization' = ABS ( [_DepreciationAmortization] )
+		formatString: #,0
+		displayFolder: 1. Income Statement
+		lineageTag: 5369e02b-05fb-5cbe-a061-f3f61a7b4428
+
+	/// Reported EBITDA, otherwise EBIT + Depreciation & Amortization.
+	measure EBITDA =
+			COALESCE (
+			    [_EBITDA],
+			    IF ( NOT ISBLANK ( [EBIT] ) && NOT ISBLANK ( [Depreciation & Amortization] ), [EBIT] + [Depreciation & Amortization] )
+			)
+		formatString: #,0
+		displayFolder: 1. Income Statement
+		lineageTag: 862afe2f-5c7b-57d7-a6bd-00f383eba1cf
+
+	measure 'EBITDA Margin %' = DIVIDE ( [EBITDA], [Revenue] )
+		formatString: 0.0%
+		displayFolder: 1. Income Statement
+		lineageTag: a646cb0d-bf7a-5154-8a82-35753c42ee60
+
+	measure 'Interest Expense' = ABS ( [_InterestExpense] )
+		formatString: #,0
+		displayFolder: 1. Income Statement
+		lineageTag: 9b7631ea-61a3-5256-8084-bc7736f68c7e
+
+	measure 'Pre-Tax Income' = [_PretaxIncome]
+		formatString: #,0
+		displayFolder: 1. Income Statement
+		lineageTag: da6c9a04-eaa9-5d59-9cd1-b749dba67302
+
+	measure 'Income Tax Expense' = ABS ( [_IncomeTax] )
+		formatString: #,0
+		displayFolder: 1. Income Statement
+		lineageTag: 5daaf55e-d3bc-5586-a1ca-3265ff62ed24
+
+	measure 'Effective Tax Rate %' = DIVIDE ( ABS ( [_IncomeTax] ), [_PretaxIncome] )
+		formatString: 0.0%
+		displayFolder: 1. Income Statement
+		lineageTag: faf4c071-4cf0-5e2e-8e5f-3b7abdb137c0
+
+	/// Effective tax rate used for NOPAT; 25% if it cannot be calculated or is outside 0-50%.
+	measure 'Tax Rate Used %' =
+			VAR _rate = [Effective Tax Rate %]
+			RETURN
+			    IF ( NOT ISBLANK ( _rate ) && _rate >= 0 && _rate <= 0.5, _rate, 0.25 )
+		formatString: 0.0%
+		displayFolder: 1. Income Statement
+		lineageTag: f9432c77-273e-585b-8d49-1723bde71f35
+
+	measure 'Net Income' = [_NetIncome]
+		formatString: #,0
+		displayFolder: 1. Income Statement
+		lineageTag: 29ec299d-2174-550a-aae3-85ac4a3fc9d4
+
+	measure 'Net Margin %' = DIVIDE ( [Net Income], [Revenue] )
+		formatString: 0.0%
+		displayFolder: 1. Income Statement
+		lineageTag: 4e229a2c-2392-5078-a462-adce35052e5c
+
+	/// Diluted EPS as reported, else basic EPS, else Net Income / weighted average shares.
+	measure EPS =
+			COALESCE (
+			    [_EPSDiluted],
+			    [_EPSBasic],
+			    DIVIDE ( [Net Income], [_SharesDiluted] ),
+			    DIVIDE ( [Net Income], [_SharesBasic] )
+			)
+		formatString: #,0.00
+		displayFolder: 1. Income Statement
+		lineageTag: 9fde59da-8474-5c7d-a205-249c925fbfad
+
+	measure 'Operating Cash Flow' = [_OperatingCashFlow]
+		formatString: #,0
+		displayFolder: 2. Cash Flow
+		lineageTag: 7d1f0f64-6265-5d3d-977c-ac47a1fcf865
+
+	measure 'Capital Expenditure' = ABS ( [_CapitalExpenditure] )
+		formatString: #,0
+		displayFolder: 2. Cash Flow
+		lineageTag: 1406b52f-91db-5da4-9ed3-49ef1a828bed
+
+	/// Reported FCF, otherwise Operating Cash Flow - Capital Expenditure.
+	measure 'Free Cash Flow' =
+			COALESCE (
+			    [_FreeCashFlow],
+			    IF (
+			        NOT ISBLANK ( [Operating Cash Flow] ) && NOT ISBLANK ( [Capital Expenditure] ),
+			        [Operating Cash Flow] - [Capital Expenditure]
+			    )
+			)
+		formatString: #,0
+		displayFolder: 2. Cash Flow
+		lineageTag: e5121d47-6759-5587-89cc-6a2d6ddb858e
+
+	measure 'FCF Margin %' = DIVIDE ( [Free Cash Flow], [Revenue] )
+		formatString: 0.0%
+		displayFolder: 2. Cash Flow
+		lineageTag: 6e885fdc-8d28-590b-aed5-581fd16227fb
+
+	/// Free Cash Flow / Net Income.
+	measure 'FCF Conversion %' = DIVIDE ( [Free Cash Flow], [Net Income] )
+		formatString: 0.0%
+		displayFolder: 2. Cash Flow
+		lineageTag: a3399992-f4ef-50aa-bb4b-e0a781f62e0a
+
+	/// Cash conversion: Operating Cash Flow / Net Income.
+	measure 'OCF to Net Income' = DIVIDE ( [Operating Cash Flow], [Net Income] )
+		formatString: #,0.00\x
+		displayFolder: 2. Cash Flow
+		lineageTag: 5d0fff4c-c56f-5707-a866-38339c6d0ecb
+
+	measure 'Investing Cash Flow' = [_InvestingCashFlow]
+		formatString: #,0
+		displayFolder: 2. Cash Flow
+		lineageTag: bfa302da-557d-551b-a1ca-a467d1c75eb5
+
+	measure 'Financing Cash Flow' = [_FinancingCashFlow]
+		formatString: #,0
+		displayFolder: 2. Cash Flow
+		lineageTag: e96cde49-4d0e-5419-a263-a9730b8da0e0
+
+	measure 'Dividends Paid' = ABS ( [_DividendsPaid] )
+		formatString: #,0
+		displayFolder: 2. Cash Flow
+		lineageTag: 49671f3c-8ed1-5a8c-9e02-8115c2704917
+
+	measure 'Share Buybacks' = ABS ( [_ShareRepurchases] )
+		formatString: #,0
+		displayFolder: 2. Cash Flow
+		lineageTag: ceda349e-9ca6-5439-a9d1-6f668f61bac2
+
+	measure 'Dividend Payout %' = DIVIDE ( [Dividends Paid], [Net Income] )
+		formatString: 0.0%
+		displayFolder: 2. Cash Flow
+		lineageTag: ae586596-19d1-5f47-acc8-c464a064a548
+
+	measure 'Cash & ST Investments' = [_Cash] + [_ShortTermInvestments]
+		formatString: #,0
+		displayFolder: 3. Balance Sheet
+		lineageTag: 645a52cb-32aa-54c8-964b-831ca4704fa2
+
+	/// Reported total debt, otherwise Short-Term Debt + Long-Term Debt.
+	measure 'Total Debt' = COALESCE ( [_TotalDebt], [_ShortTermDebt] + [_LongTermDebt] )
+		formatString: #,0
+		displayFolder: 3. Balance Sheet
+		lineageTag: 46af7f61-e0ae-5fd0-a7b0-0c4405dbcd12
+
+	/// Total Debt - Cash & Short-Term Investments (negative = net cash).
+	measure 'Net Debt' =
+			IF (
+			    NOT ISBLANK ( [Total Debt] ) || NOT ISBLANK ( [Cash & ST Investments] ),
+			    [Total Debt] - [Cash & ST Investments]
+			)
+		formatString: #,0
+		displayFolder: 3. Balance Sheet
+		lineageTag: 950b8c16-a84c-5e36-b4ee-e87d52caa9dd
+
+	measure 'Total Assets' = [_TotalAssets]
+		formatString: #,0
+		displayFolder: 3. Balance Sheet
+		lineageTag: 02b7e713-843d-533a-a93f-b2d376712c48
+
+	measure 'Total Equity' = [_TotalEquity]
+		formatString: #,0
+		displayFolder: 3. Balance Sheet
+		lineageTag: 9198c6fb-d65a-5dfb-b7ae-3b94a6a4e8a6
+
+	measure 'Total Liabilities' =
+			COALESCE (
+			    [_TotalLiabilities],
+			    IF ( NOT ISBLANK ( [_TotalAssets] ) && NOT ISBLANK ( [_TotalEquity] ), [_TotalAssets] - [_TotalEquity] )
+			)
+		formatString: #,0
+		displayFolder: 3. Balance Sheet
+		lineageTag: c33e01b0-4ca6-56c8-b85a-13a802073a5e
+
+	measure 'Current Assets' = [_CurrentAssets]
+		formatString: #,0
+		displayFolder: 3. Balance Sheet
+		lineageTag: 0dbea223-142e-5840-a630-adcf16e9b79b
+
+	measure 'Current Liabilities' = [_CurrentLiabilities]
+		formatString: #,0
+		displayFolder: 3. Balance Sheet
+		lineageTag: 14ae3ffd-28a1-5c2d-8832-f183a52a0b5b
+
+	measure Inventory = [_Inventory]
+		formatString: #,0
+		displayFolder: 3. Balance Sheet
+		lineageTag: 7a5570ec-fa67-5652-9387-72792e7281de
+
+	/// Total Debt + Total Equity - Cash & Short-Term Investments.
+	measure 'Invested Capital' = IF ( NOT ISBLANK ( [Total Equity] ), [Total Debt] + [Total Equity] - [Cash & ST Investments] )
+		formatString: #,0
+		displayFolder: 3. Balance Sheet
+		lineageTag: b907f97a-0fd4-5d2a-88b6-e8d37736efed
+
+	measure 'Invested Capital PY' =
+			VAR _year = [Selected Year]
+			RETURN
+			    IF ( NOT ISBLANK ( _year ), CALCULATE ( [Invested Capital], REMOVEFILTERS ( Years ), Years[Year] = _year - 1 ) )
+		formatString: #,0
+		isHidden
+		displayFolder: 3. Balance Sheet
+		lineageTag: 52926d83-14bf-5a1c-89c2-33326de1a589
+
+	/// Average of opening and closing Invested Capital (closing only for the first year).
+	measure 'Avg Invested Capital' =
+			VAR _current = [Invested Capital]
+			VAR _prior = [Invested Capital PY]
+			RETURN
+			    IF ( ISBLANK ( _prior ), _current, DIVIDE ( _current + _prior, 2 ) )
+		formatString: #,0
+		isHidden
+		displayFolder: 3. Balance Sheet
+		lineageTag: b2d6233a-80fd-560e-9b91-88ff02cc2942
+
+	measure 'Total Equity PY' =
+			VAR _year = [Selected Year]
+			RETURN
+			    IF ( NOT ISBLANK ( _year ), CALCULATE ( [Total Equity], REMOVEFILTERS ( Years ), Years[Year] = _year - 1 ) )
+		formatString: #,0
+		isHidden
+		displayFolder: 3. Balance Sheet
+		lineageTag: 69c16686-7bdd-5267-a9d1-57b961e81229
+
+	/// Average of opening and closing Total Equity (closing only for the first year).
+	measure 'Avg Total Equity' =
+			VAR _current = [Total Equity]
+			VAR _prior = [Total Equity PY]
+			RETURN
+			    IF ( ISBLANK ( _prior ), _current, DIVIDE ( _current + _prior, 2 ) )
+		formatString: #,0
+		isHidden
+		displayFolder: 3. Balance Sheet
+		lineageTag: a0412831-2c3b-52fa-9035-f0cc61419fec
+
+	measure 'Total Assets PY' =
+			VAR _year = [Selected Year]
+			RETURN
+			    IF ( NOT ISBLANK ( _year ), CALCULATE ( [Total Assets], REMOVEFILTERS ( Years ), Years[Year] = _year - 1 ) )
+		formatString: #,0
+		isHidden
+		displayFolder: 3. Balance Sheet
+		lineageTag: d754d859-40f5-54ca-9e78-079a3c76d6b9
+
+	/// Average of opening and closing Total Assets (closing only for the first year).
+	measure 'Avg Total Assets' =
+			VAR _current = [Total Assets]
+			VAR _prior = [Total Assets PY]
+			RETURN
+			    IF ( ISBLANK ( _prior ), _current, DIVIDE ( _current + _prior, 2 ) )
+		formatString: #,0
+		isHidden
+		displayFolder: 3. Balance Sheet
+		lineageTag: 1be69657-95a1-5d23-8346-bb170a851a4c
+
+	/// Net operating profit after tax = EBIT x (1 - tax rate).
+	measure NOPAT = IF ( NOT ISBLANK ( [EBIT] ), [EBIT] * ( 1 - [Tax Rate Used %] ) )
+		formatString: #,0
+		displayFolder: 4. Returns
+		lineageTag: c7c82a7b-3661-5301-8ae2-380bd13a96cb
+
+	/// Return on Invested Capital = NOPAT / average (Debt + Equity - Cash).
+	measure 'ROIC %' =
+			VAR _capital = [Avg Invested Capital]
+			RETURN
+			    IF ( _capital > 0, DIVIDE ( [NOPAT], _capital ) )
+		formatString: 0.0%
+		displayFolder: 4. Returns
+		lineageTag: 026e007d-d3df-5d35-9719-38402778a0d3
+
+	/// Net Income / average Total Equity.
+	measure 'ROE %' =
+			VAR _equity = [Avg Total Equity]
+			RETURN
+			    IF ( _equity > 0, DIVIDE ( [Net Income], _equity ) )
+		formatString: 0.0%
+		displayFolder: 4. Returns
+		lineageTag: ab9eedc8-55ad-5901-a192-776aba55f270
+
+	/// Net Income / average Total Assets.
+	measure 'ROA %' =
+			VAR _assets = [Avg Total Assets]
+			RETURN
+			    IF ( _assets > 0, DIVIDE ( [Net Income], _assets ) )
+		formatString: 0.0%
+		displayFolder: 4. Returns
+		lineageTag: 40c2a8b3-f204-519f-b02d-4d9a6f50401f
+
+	measure 'Asset Turnover' = DIVIDE ( [Revenue], [Avg Total Assets] )
+		formatString: #,0.00\x
+		displayFolder: 4. Returns
+		lineageTag: 294bf59c-59a7-54c4-9c6c-cf085a554811
+
+	measure 'Debt-to-Equity' = DIVIDE ( [Total Debt], [Total Equity] )
+		formatString: #,0.00\x
+		displayFolder: 5. Leverage & Liquidity
+		lineageTag: 9e4104e8-ed87-582a-94d2-ec33f19a34ad
+
+	measure 'Net Debt / EBITDA' =
+			VAR _ebitda = [EBITDA]
+			RETURN
+			    IF ( _ebitda > 0, DIVIDE ( [Net Debt], _ebitda ) )
+		formatString: #,0.00\x
+		displayFolder: 5. Leverage & Liquidity
+		lineageTag: 122f771c-ead6-5d8a-aa9d-53bf5328de91
+
+	measure 'Current Ratio' = DIVIDE ( [Current Assets], [Current Liabilities] )
+		formatString: #,0.00\x
+		displayFolder: 5. Leverage & Liquidity
+		lineageTag: 9a7543db-596c-51e7-9e80-f3480f518a4e
+
+	/// (Current Assets - Inventory) / Current Liabilities.
+	measure 'Quick Ratio' =
+			IF (
+			    NOT ISBLANK ( [Current Assets] ),
+			    DIVIDE ( [Current Assets] - [Inventory], [Current Liabilities] )
+			)
+		formatString: #,0.00\x
+		displayFolder: 5. Leverage & Liquidity
+		lineageTag: 0bc50dca-beb2-51b1-a010-3c1e24101262
+
+	/// EBIT / Interest Expense.
+	measure 'Interest Coverage' =
+			VAR _interest = [Interest Expense]
+			RETURN
+			    IF ( _interest > 0, DIVIDE ( [EBIT], _interest ) )
+		formatString: #,0.00\x
+		displayFolder: 5. Leverage & Liquidity
+		lineageTag: 5926ae47-6810-5ae6-b4d0-7bc0074ebccc
+
+	measure 'Debt to Assets %' = DIVIDE ( [Total Debt], [Total Assets] )
+		formatString: 0.0%
+		displayFolder: 5. Leverage & Liquidity
+		lineageTag: 8c4830c2-4652-5a54-a8ff-24d2630c97bf
+
+	measure 'Revenue PY' =
+			VAR _year = [Selected Year]
+			RETURN
+			    IF ( NOT ISBLANK ( _year ), CALCULATE ( [Revenue], REMOVEFILTERS ( Years ), Years[Year] = _year - 1 ) )
+		formatString: #,0
+		isHidden
+		displayFolder: 6. Growth
+		lineageTag: b4aeab7f-fc1f-55ab-af7c-9ddd9327f825
+
+	measure 'Revenue YoY %' =
+			VAR _current = [Revenue]
+			VAR _prior = [Revenue PY]
+			RETURN
+			    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ) && _prior <> 0, DIVIDE ( _current - _prior, ABS ( _prior ) ) )
+		formatString: 0.0%
+		displayFolder: 6. Growth
+		lineageTag: 679809ef-7f6b-5994-b475-8c0b61b18487
+
+	measure 'EBITDA PY' =
+			VAR _year = [Selected Year]
+			RETURN
+			    IF ( NOT ISBLANK ( _year ), CALCULATE ( [EBITDA], REMOVEFILTERS ( Years ), Years[Year] = _year - 1 ) )
+		formatString: #,0
+		isHidden
+		displayFolder: 6. Growth
+		lineageTag: 302d2751-8c1a-5621-a33c-865fb8adb739
+
+	measure 'EBITDA YoY %' =
+			VAR _current = [EBITDA]
+			VAR _prior = [EBITDA PY]
+			RETURN
+			    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ) && _prior <> 0, DIVIDE ( _current - _prior, ABS ( _prior ) ) )
+		formatString: 0.0%
+		displayFolder: 6. Growth
+		lineageTag: ca279c76-1257-5c95-83e0-8c35f59c4b93
+
+	measure 'Net Income PY' =
+			VAR _year = [Selected Year]
+			RETURN
+			    IF ( NOT ISBLANK ( _year ), CALCULATE ( [Net Income], REMOVEFILTERS ( Years ), Years[Year] = _year - 1 ) )
+		formatString: #,0
+		isHidden
+		displayFolder: 6. Growth
+		lineageTag: 6f23e8fe-389d-54e8-b8a1-12279310f6ca
+
+	measure 'Net Income YoY %' =
+			VAR _current = [Net Income]
+			VAR _prior = [Net Income PY]
+			RETURN
+			    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ) && _prior <> 0, DIVIDE ( _current - _prior, ABS ( _prior ) ) )
+		formatString: 0.0%
+		displayFolder: 6. Growth
+		lineageTag: cd95d26b-56b3-5d01-9634-94bc82d4d80f
+
+	measure 'EPS PY' =
+			VAR _year = [Selected Year]
+			RETURN
+			    IF ( NOT ISBLANK ( _year ), CALCULATE ( [EPS], REMOVEFILTERS ( Years ), Years[Year] = _year - 1 ) )
+		formatString: #,0.00
+		isHidden
+		displayFolder: 6. Growth
+		lineageTag: 459f4de4-7319-5392-844c-b3b4599a8ab8
+
+	measure 'EPS YoY %' =
+			VAR _current = [EPS]
+			VAR _prior = [EPS PY]
+			RETURN
+			    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ) && _prior <> 0, DIVIDE ( _current - _prior, ABS ( _prior ) ) )
+		formatString: 0.0%
+		displayFolder: 6. Growth
+		lineageTag: 448a5e19-431d-5732-94fa-971058dc3119
+
+	measure 'Operating Cash Flow PY' =
+			VAR _year = [Selected Year]
+			RETURN
+			    IF ( NOT ISBLANK ( _year ), CALCULATE ( [Operating Cash Flow], REMOVEFILTERS ( Years ), Years[Year] = _year - 1 ) )
+		formatString: #,0
+		isHidden
+		displayFolder: 6. Growth
+		lineageTag: c4c99d52-faa7-5e26-b764-2240d667c4f2
+
+	measure 'Operating Cash Flow YoY %' =
+			VAR _current = [Operating Cash Flow]
+			VAR _prior = [Operating Cash Flow PY]
+			RETURN
+			    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ) && _prior <> 0, DIVIDE ( _current - _prior, ABS ( _prior ) ) )
+		formatString: 0.0%
+		displayFolder: 6. Growth
+		lineageTag: 7e5b4a71-e885-5410-a218-94d8833f3597
+
+	measure 'Free Cash Flow PY' =
+			VAR _year = [Selected Year]
+			RETURN
+			    IF ( NOT ISBLANK ( _year ), CALCULATE ( [Free Cash Flow], REMOVEFILTERS ( Years ), Years[Year] = _year - 1 ) )
+		formatString: #,0
+		isHidden
+		displayFolder: 6. Growth
+		lineageTag: b67e5db2-7674-5318-9ba9-e4511b85b0b4
+
+	measure 'Free Cash Flow YoY %' =
+			VAR _current = [Free Cash Flow]
+			VAR _prior = [Free Cash Flow PY]
+			RETURN
+			    IF ( NOT ISBLANK ( _current ) && NOT ISBLANK ( _prior ) && _prior <> 0, DIVIDE ( _current - _prior, ABS ( _prior ) ) )
+		formatString: 0.0%
+		displayFolder: 6. Growth
+		lineageTag: 2f745073-5916-55c5-ab64-b10d55ad384e
+
+	/// Compound annual revenue growth from the first year in the CSV to the selected year.
+	measure 'Revenue CAGR %' =
+			VAR _company = [Selected Company]
+			VAR _last = [Selected Year]
+			VAR _first =
+			    CALCULATE (
+			        MIN ( Financials[Year] ),
+			        REMOVEFILTERS ( Years ),
+			        Companies[Company] = _company,
+			        Financials[Metric] = "Revenue"
+			    )
+			VAR _endValue = [Revenue]
+			VAR _startValue = CALCULATE ( [Revenue], REMOVEFILTERS ( Years ), Years[Year] = _first )
+			VAR _periods = _last - _first
+			RETURN
+			    IF ( _periods > 0 && _startValue > 0 && _endValue > 0, ( _endValue / _startValue ) ^ ( 1 / _periods ) - 1 )
+		formatString: 0.0%
+		displayFolder: 6. Growth
+		lineageTag: 9f9de1ef-5aa3-5f46-a6fb-260de84180af
+
+	column 'KPI Table'
+		dataType: string
+		isHidden
+		lineageTag: 7517e10e-cd00-52aa-bad4-aee8bc7f1820
+		summarizeBy: none
+		sourceColumn: KPI Table
+
+		annotation SummarizationSetBy = Automatic
+
+	partition KPIs = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [#"KPI Table" = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

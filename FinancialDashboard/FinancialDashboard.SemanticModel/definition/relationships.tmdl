@@ -1,0 +1,7 @@
+relationship 0eb130d1-d184-53e1-a356-a3554acab9f9
+	fromColumn: Financials.Year
+	toColumn: Years.Year
+
+relationship 13e92564-3ba7-59cc-b776-c6948d291d82
+	fromColumn: Financials.Company
+	toColumn: Companies.Company

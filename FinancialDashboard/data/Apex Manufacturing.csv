@@ -1,0 +1,37 @@
+Line Item (USD millions),Note,2020,2021,2022,2023,2024
+INCOME STATEMENT,,,,,,
+Total revenue,4,"4,250","4,810","5,420","5,960","6,480"
+Cost of sales,,"(2,720)","(3,030)","(3,360)","(3,640)","(3,890)"
+Gross profit,,"1,530","1,780","2,060","2,320","2,590"
+"Selling, general and administrative expenses",,(640),(700),(760),(820),(870)
+Research and development,,(210),(240),(275),(300),(330)
+Operating income,,680,840,"1,025","1,200","1,390"
+Interest expense,,(95),(90),(88),(82),(76)
+Income before income taxes,,585,750,937,"1,118","1,314"
+Income tax expense,9,(135),(172),(215),(257),(302)
+Net income,,450,578,722,861,"1,012"
+Diluted EPS (USD),,2.25,2.89,3.63,4.36,5.16
+Diluted weighted average shares (millions),,200,200,199,197.5,196
+BALANCE SHEET,,,,,,
+Cash and cash equivalents,,520,610,700,820,950
+Short-term investments,,80,90,110,120,150
+Accounts receivable,,610,680,760,830,900
+Inventories,,540,600,660,700,740
+Total current assets,,"1,850","2,080","2,330","2,570","2,840"
+"Property, plant and equipment, net",,"2,300","2,450","2,620","2,800","2,960"
+Total assets,,"5,400","5,800","6,250","6,700","7,150"
+Accounts payable,,420,470,520,560,600
+Short-term debt,,150,140,130,120,110
+Total current liabilities,,980,"1,050","1,120","1,180","1,240"
+Long-term debt,12,"1,650","1,550","1,450","1,350","1,250"
+Total liabilities,,"2,950","2,950","2,960","2,950","2,930"
+Total shareholders' equity,,"2,450","2,850","3,290","3,750","4,220"
+CASH FLOW STATEMENT,,,,,,
+Net cash provided by operating activities,,690,820,960,"1,110","1,280"
+Depreciation and amortization,,260,280,305,330,350
+Capital expenditures,,(420),(430),(475),(510),(510)
+Net cash used in investing activities,,(450),(470),(520),(560),(590)
+Dividends paid,,(120),(140),(165),(190),(215)
+Repurchase of common stock,,-,(50),(80),(120),(150)
+Net cash used in financing activities,,(180),(260),(350),(430),(560)
+Other non-cash items,,25,18,22,30,27

@@ -1,0 +1,86 @@
+table Financials
+	lineageTag: 3a2ded9d-7966-5d75-96a6-8b4bb9f5e5ab
+
+	column Company
+		dataType: string
+		lineageTag: bcc9fac3-5b6a-5657-8b49-edcf90d68750
+		summarizeBy: none
+		sourceColumn: Company
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: ebe3aafa-490f-538b-9d2b-6882ef00f735
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Statement
+		dataType: string
+		lineageTag: 3b4380f8-b7de-5166-a775-a89a664e494e
+		summarizeBy: none
+		sourceColumn: Statement
+		sortByColumn: 'Statement Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Statement Order'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: a8ac5d06-a4bb-59ce-9a58-d057655ccd21
+		summarizeBy: none
+		sourceColumn: Statement Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Line Item'
+		dataType: string
+		lineageTag: 99466735-7e16-5a01-85ea-e1a092ecbb7f
+		summarizeBy: none
+		sourceColumn: Line Item
+		sortByColumn: 'Sort Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sort Order'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: d7987a5a-e2f7-59bc-9f31-110a37f46e77
+		summarizeBy: none
+		sourceColumn: Sort Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Metric
+		dataType: string
+		isHidden
+		lineageTag: 53c1e7dd-ec75-577d-8753-e1c84804536d
+		summarizeBy: none
+		sourceColumn: Metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9261a49c-3475-5b0d-bea6-ccd6aaa84251
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Financials = m
+		mode: import
+		source =
+				let
+				    Source = FinancialsStaging
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

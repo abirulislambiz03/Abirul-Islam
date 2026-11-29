@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "40d750d91f7c080b7bb0",
+  "displayName": "Peer Comparison",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "abeacd6ebdb4b6148537",
+      "target": "629f0ba90c3f5ea1d968",
+      "type": "NoFilter"
+    },
+    {
+      "source": "abeacd6ebdb4b6148537",
+      "target": "b6b87e60fabccc6f8aa2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "abeacd6ebdb4b6148537",
+      "target": "7e81bd1a16b31fec575d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "abeacd6ebdb4b6148537",
+      "target": "e0b86e3f60306f6a2aa4",
+      "type": "NoFilter"
+    }
+  ]
+}

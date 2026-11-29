@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "1f99ea2c340ab4cfd36d",
+  "displayName": "Returns & Balance Sheet",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "cb58f1a682b455370026",
+      "target": "fbfe6ba3212a39314e5a",
+      "type": "NoFilter"
+    },
+    {
+      "source": "cb58f1a682b455370026",
+      "target": "327cfd4f0a10794efe38",
+      "type": "NoFilter"
+    },
+    {
+      "source": "cb58f1a682b455370026",
+      "target": "0cb2b6ae5ab075f620d1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "cb58f1a682b455370026",
+      "target": "78c1b1b310c81a87298b",
+      "type": "NoFilter"
+    }
+  ]
+}

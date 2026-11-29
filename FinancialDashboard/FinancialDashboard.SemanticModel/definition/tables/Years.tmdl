@@ -1,0 +1,32 @@
+table Years
+	lineageTag: f86c1d3b-e64f-58f9-97b6-f55e0209c877
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 085a0e9f-762b-5377-a52f-70ac88ca33ed
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Label'
+		dataType: string
+		lineageTag: 990e0690-8a7d-589e-ac59-4ec268fcae4f
+		summarizeBy: none
+		sourceColumn: Year Label
+		sortByColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Years = m
+		mode: import
+		source =
+				let
+				    Source = Table.Distinct(Table.SelectColumns(FinancialsStaging, {"Year"})),
+				    Labelled = Table.AddColumn(Source, "Year Label", each "FY" & Text.From([Year]), type text),
+				    Sorted = Table.Sort(Labelled, {{"Year", Order.Ascending}})
+				in
+				    Sorted
+
+	annotation PBI_ResultType = Table

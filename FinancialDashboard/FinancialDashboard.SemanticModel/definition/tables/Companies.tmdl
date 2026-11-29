@@ -1,0 +1,21 @@
+table Companies
+	lineageTag: 20c00aab-85de-502f-b43a-370453a30cd9
+
+	column Company
+		dataType: string
+		lineageTag: ef5173b6-9d66-5a0a-b40b-79982ad6ee4e
+		summarizeBy: none
+		sourceColumn: Company
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Companies = m
+		mode: import
+		source =
+				let
+				    Source = Table.Distinct(Table.SelectColumns(FinancialsStaging, {"Company"})),
+				    Sorted = Table.Sort(Source, {{"Company", Order.Ascending}})
+				in
+				    Sorted
+
+	annotation PBI_ResultType = Table

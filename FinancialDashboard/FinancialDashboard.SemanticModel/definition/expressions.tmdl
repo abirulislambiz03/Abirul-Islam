@@ -1,0 +1,424 @@
+/// Folder that holds your annual-report CSV files (one CSV per company).
+expression DataFolder = "C:\FinancialDashboard\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: bcba5ea3-95b6-5249-9f06-79c8aca687c9
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+/// Maps the many ways annual reports label a line item to one standard metric.
+expression 'Line Item Map' =
+		let
+		    // One row per accepted CSV label (normalised: lower-case, letters and digits only).
+		    // Add a row here to teach the dashboard a new label.
+		    Source = #table(
+		        type table [Synonym = text, Metric = text, #"Line Item" = text, Statement = text, #"Statement Order" = Int64.Type, #"Sort Order" = Int64.Type],
+		        {
+		        {"revenue", "Revenue", "Revenue", "Income Statement", 1, 10},
+		        {"revenues", "Revenue", "Revenue", "Income Statement", 1, 10},
+		        {"netrevenue", "Revenue", "Revenue", "Income Statement", 1, 10},
+		        {"netrevenues", "Revenue", "Revenue", "Income Statement", 1, 10},
+		        {"sales", "Revenue", "Revenue", "Income Statement", 1, 10},
+		        {"netsales", "Revenue", "Revenue", "Income Statement", 1, 10},
+		        {"turnover", "Revenue", "Revenue", "Income Statement", 1, 10},
+		        {"revenuefromoperations", "Revenue", "Revenue", "Income Statement", 1, 10},
+		        {"operatingrevenue", "Revenue", "Revenue", "Income Statement", 1, 10},
+		        {"operatingrevenues", "Revenue", "Revenue", "Income Statement", 1, 10},
+		        {"revenuefromcontractswithcustomers", "Revenue", "Revenue", "Income Statement", 1, 10},
+		        {"salesrevenue", "Revenue", "Revenue", "Income Statement", 1, 10},
+		        {"grossrevenue", "Revenue", "Revenue", "Income Statement", 1, 10},
+		        {"costofrevenue", "CostOfRevenue", "Cost of Revenue", "Income Statement", 1, 20},
+		        {"costofrevenues", "CostOfRevenue", "Cost of Revenue", "Income Statement", 1, 20},
+		        {"costofsales", "CostOfRevenue", "Cost of Revenue", "Income Statement", 1, 20},
+		        {"costofgoodssold", "CostOfRevenue", "Cost of Revenue", "Income Statement", 1, 20},
+		        {"cogs", "CostOfRevenue", "Cost of Revenue", "Income Statement", 1, 20},
+		        {"costofgoodsandservicessold", "CostOfRevenue", "Cost of Revenue", "Income Statement", 1, 20},
+		        {"costofproductssold", "CostOfRevenue", "Cost of Revenue", "Income Statement", 1, 20},
+		        {"costofsalesandservices", "CostOfRevenue", "Cost of Revenue", "Income Statement", 1, 20},
+		        {"grossprofit", "GrossProfit", "Gross Profit", "Income Statement", 1, 30},
+		        {"grossincome", "GrossProfit", "Gross Profit", "Income Statement", 1, 30},
+		        {"grossprofitloss", "GrossProfit", "Gross Profit", "Income Statement", 1, 30},
+		        {"sellinggeneralandadministrative", "SGA", "SG&A Expenses", "Income Statement", 1, 40},
+		        {"sellinggeneralandadministrativeexpenses", "SGA", "SG&A Expenses", "Income Statement", 1, 40},
+		        {"sga", "SGA", "SG&A Expenses", "Income Statement", 1, 40},
+		        {"sellingandadministrativeexpenses", "SGA", "SG&A Expenses", "Income Statement", 1, 40},
+		        {"generalandadministrativeexpenses", "SGA", "SG&A Expenses", "Income Statement", 1, 40},
+		        {"distributionandadministrativeexpenses", "SGA", "SG&A Expenses", "Income Statement", 1, 40},
+		        {"administrativeexpenses", "SGA", "SG&A Expenses", "Income Statement", 1, 40},
+		        {"sgaexpenses", "SGA", "SG&A Expenses", "Income Statement", 1, 40},
+		        {"researchanddevelopment", "RnD", "R&D Expenses", "Income Statement", 1, 50},
+		        {"researchanddevelopmentexpenses", "RnD", "R&D Expenses", "Income Statement", 1, 50},
+		        {"rd", "RnD", "R&D Expenses", "Income Statement", 1, 50},
+		        {"researchanddevelopmentcosts", "RnD", "R&D Expenses", "Income Statement", 1, 50},
+		        {"rnd", "RnD", "R&D Expenses", "Income Statement", 1, 50},
+		        {"rdexpenses", "RnD", "R&D Expenses", "Income Statement", 1, 50},
+		        {"operatingexpenses", "OperatingExpenses", "Operating Expenses", "Income Statement", 1, 60},
+		        {"opex", "OperatingExpenses", "Operating Expenses", "Income Statement", 1, 60},
+		        {"operatingincome", "OperatingIncome", "Operating Income (EBIT)", "Income Statement", 1, 70},
+		        {"operatingprofit", "OperatingIncome", "Operating Income (EBIT)", "Income Statement", 1, 70},
+		        {"ebit", "OperatingIncome", "Operating Income (EBIT)", "Income Statement", 1, 70},
+		        {"incomefromoperations", "OperatingIncome", "Operating Income (EBIT)", "Income Statement", 1, 70},
+		        {"operatingincomeloss", "OperatingIncome", "Operating Income (EBIT)", "Income Statement", 1, 70},
+		        {"profitfromoperations", "OperatingIncome", "Operating Income (EBIT)", "Income Statement", 1, 70},
+		        {"operatingprofitloss", "OperatingIncome", "Operating Income (EBIT)", "Income Statement", 1, 70},
+		        {"resultsfromoperatingactivities", "OperatingIncome", "Operating Income (EBIT)", "Income Statement", 1, 70},
+		        {"earningsbeforeinterestandtax", "OperatingIncome", "Operating Income (EBIT)", "Income Statement", 1, 70},
+		        {"earningsbeforeinterestandtaxes", "OperatingIncome", "Operating Income (EBIT)", "Income Statement", 1, 70},
+		        {"operatingearnings", "OperatingIncome", "Operating Income (EBIT)", "Income Statement", 1, 70},
+		        {"operatingincomeebit", "OperatingIncome", "Operating Income (EBIT)", "Income Statement", 1, 70},
+		        {"depreciationandamortization", "DepreciationAmortization", "Depreciation & Amortization", "Income Statement", 1, 80},
+		        {"depreciationamortization", "DepreciationAmortization", "Depreciation & Amortization", "Income Statement", 1, 80},
+		        {"da", "DepreciationAmortization", "Depreciation & Amortization", "Income Statement", 1, 80},
+		        {"depreciationandamortisation", "DepreciationAmortization", "Depreciation & Amortization", "Income Statement", 1, 80},
+		        {"depreciationamortisation", "DepreciationAmortization", "Depreciation & Amortization", "Income Statement", 1, 80},
+		        {"depreciation", "DepreciationAmortization", "Depreciation & Amortization", "Income Statement", 1, 80},
+		        {"depreciationdepletionandamortization", "DepreciationAmortization", "Depreciation & Amortization", "Income Statement", 1, 80},
+		        {"ebitda", "EBITDA", "EBITDA", "Income Statement", 1, 90},
+		        {"interestexpense", "InterestExpense", "Interest Expense", "Income Statement", 1, 100},
+		        {"interestexpenses", "InterestExpense", "Interest Expense", "Income Statement", 1, 100},
+		        {"financecosts", "InterestExpense", "Interest Expense", "Income Statement", 1, 100},
+		        {"financecost", "InterestExpense", "Interest Expense", "Income Statement", 1, 100},
+		        {"interestexpensenet", "InterestExpense", "Interest Expense", "Income Statement", 1, 100},
+		        {"financeexpense", "InterestExpense", "Interest Expense", "Income Statement", 1, 100},
+		        {"financeexpenses", "InterestExpense", "Interest Expense", "Income Statement", 1, 100},
+		        {"interestcost", "InterestExpense", "Interest Expense", "Income Statement", 1, 100},
+		        {"incomebeforetax", "PretaxIncome", "Pre-Tax Income", "Income Statement", 1, 110},
+		        {"incomebeforetaxes", "PretaxIncome", "Pre-Tax Income", "Income Statement", 1, 110},
+		        {"incomebeforeincometax", "PretaxIncome", "Pre-Tax Income", "Income Statement", 1, 110},
+		        {"incomebeforeincometaxes", "PretaxIncome", "Pre-Tax Income", "Income Statement", 1, 110},
+		        {"profitbeforetax", "PretaxIncome", "Pre-Tax Income", "Income Statement", 1, 110},
+		        {"profitbeforeincometax", "PretaxIncome", "Pre-Tax Income", "Income Statement", 1, 110},
+		        {"pretaxincome", "PretaxIncome", "Pre-Tax Income", "Income Statement", 1, 110},
+		        {"earningsbeforetax", "PretaxIncome", "Pre-Tax Income", "Income Statement", 1, 110},
+		        {"earningsbeforetaxes", "PretaxIncome", "Pre-Tax Income", "Income Statement", 1, 110},
+		        {"ebt", "PretaxIncome", "Pre-Tax Income", "Income Statement", 1, 110},
+		        {"profitlossbeforetax", "PretaxIncome", "Pre-Tax Income", "Income Statement", 1, 110},
+		        {"incomelossbeforeincometaxes", "PretaxIncome", "Pre-Tax Income", "Income Statement", 1, 110},
+		        {"incometaxexpense", "IncomeTax", "Income Tax Expense", "Income Statement", 1, 120},
+		        {"incometax", "IncomeTax", "Income Tax Expense", "Income Statement", 1, 120},
+		        {"provisionforincometaxes", "IncomeTax", "Income Tax Expense", "Income Statement", 1, 120},
+		        {"taxexpense", "IncomeTax", "Income Tax Expense", "Income Statement", 1, 120},
+		        {"incometaxes", "IncomeTax", "Income Tax Expense", "Income Statement", 1, 120},
+		        {"incometaxexpensebenefit", "IncomeTax", "Income Tax Expense", "Income Statement", 1, 120},
+		        {"taxation", "IncomeTax", "Income Tax Expense", "Income Statement", 1, 120},
+		        {"incometaxprovision", "IncomeTax", "Income Tax Expense", "Income Statement", 1, 120},
+		        {"provisionforincometax", "IncomeTax", "Income Tax Expense", "Income Statement", 1, 120},
+		        {"netincome", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"netprofit", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"netearnings", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"profitfortheyear", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"profitfortheperiod", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"netincomeloss", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"profitaftertax", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"pat", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"profitloss", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"profitlossfortheyear", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"netincomeattributabletoshareholders", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"netincomeattributabletocommonshareholders", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"profitattributabletoownersoftheparent", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"profitattributabletoshareholders", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"netincomeattributabletocompany", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"netprofitaftertax", "NetIncome", "Net Income", "Income Statement", 1, 130},
+		        {"basiceps", "EPSBasic", "EPS (Basic)", "Income Statement", 1, 140},
+		        {"epsbasic", "EPSBasic", "EPS (Basic)", "Income Statement", 1, 140},
+		        {"basicearningspershare", "EPSBasic", "EPS (Basic)", "Income Statement", 1, 140},
+		        {"earningspersharebasic", "EPSBasic", "EPS (Basic)", "Income Statement", 1, 140},
+		        {"basicearningspershareinusd", "EPSBasic", "EPS (Basic)", "Income Statement", 1, 140},
+		        {"dilutedeps", "EPSDiluted", "EPS (Diluted)", "Income Statement", 1, 150},
+		        {"epsdiluted", "EPSDiluted", "EPS (Diluted)", "Income Statement", 1, 150},
+		        {"dilutedearningspershare", "EPSDiluted", "EPS (Diluted)", "Income Statement", 1, 150},
+		        {"earningspersharediluted", "EPSDiluted", "EPS (Diluted)", "Income Statement", 1, 150},
+		        {"eps", "EPSDiluted", "EPS (Diluted)", "Income Statement", 1, 150},
+		        {"earningspershare", "EPSDiluted", "EPS (Diluted)", "Income Statement", 1, 150},
+		        {"basicshares", "SharesBasic", "Weighted Avg. Shares (Basic)", "Income Statement", 1, 160},
+		        {"weightedaveragebasicshares", "SharesBasic", "Weighted Avg. Shares (Basic)", "Income Statement", 1, 160},
+		        {"weightedaveragesharesbasic", "SharesBasic", "Weighted Avg. Shares (Basic)", "Income Statement", 1, 160},
+		        {"sharesoutstanding", "SharesBasic", "Weighted Avg. Shares (Basic)", "Income Statement", 1, 160},
+		        {"weightedaverageshares", "SharesBasic", "Weighted Avg. Shares (Basic)", "Income Statement", 1, 160},
+		        {"sharesoutstandingbasic", "SharesBasic", "Weighted Avg. Shares (Basic)", "Income Statement", 1, 160},
+		        {"weightedaveragenumberofshares", "SharesBasic", "Weighted Avg. Shares (Basic)", "Income Statement", 1, 160},
+		        {"weightedaveragesharesoutstandingbasic", "SharesBasic", "Weighted Avg. Shares (Basic)", "Income Statement", 1, 160},
+		        {"basicweightedaverageshares", "SharesBasic", "Weighted Avg. Shares (Basic)", "Income Statement", 1, 160},
+		        {"sharesbasic", "SharesBasic", "Weighted Avg. Shares (Basic)", "Income Statement", 1, 160},
+		        {"weightedavgsharesbasic", "SharesBasic", "Weighted Avg. Shares (Basic)", "Income Statement", 1, 160},
+		        {"dilutedshares", "SharesDiluted", "Weighted Avg. Shares (Diluted)", "Income Statement", 1, 170},
+		        {"weightedaveragedilutedshares", "SharesDiluted", "Weighted Avg. Shares (Diluted)", "Income Statement", 1, 170},
+		        {"dilutedweightedaverageshares", "SharesDiluted", "Weighted Avg. Shares (Diluted)", "Income Statement", 1, 170},
+		        {"weightedaveragesharesdiluted", "SharesDiluted", "Weighted Avg. Shares (Diluted)", "Income Statement", 1, 170},
+		        {"sharesoutstandingdiluted", "SharesDiluted", "Weighted Avg. Shares (Diluted)", "Income Statement", 1, 170},
+		        {"dilutedsharesoutstanding", "SharesDiluted", "Weighted Avg. Shares (Diluted)", "Income Statement", 1, 170},
+		        {"weightedaveragesharesoutstandingdiluted", "SharesDiluted", "Weighted Avg. Shares (Diluted)", "Income Statement", 1, 170},
+		        {"dilutedweightedaveragesharesoutstanding", "SharesDiluted", "Weighted Avg. Shares (Diluted)", "Income Statement", 1, 170},
+		        {"sharesdiluted", "SharesDiluted", "Weighted Avg. Shares (Diluted)", "Income Statement", 1, 170},
+		        {"weightedavgsharesdiluted", "SharesDiluted", "Weighted Avg. Shares (Diluted)", "Income Statement", 1, 170},
+		        {"cash", "Cash", "Cash & Equivalents", "Balance Sheet", 2, 180},
+		        {"cashandcashequivalents", "Cash", "Cash & Equivalents", "Balance Sheet", 2, 180},
+		        {"cashandequivalents", "Cash", "Cash & Equivalents", "Balance Sheet", 2, 180},
+		        {"cashcashequivalents", "Cash", "Cash & Equivalents", "Balance Sheet", 2, 180},
+		        {"cashandbankbalances", "Cash", "Cash & Equivalents", "Balance Sheet", 2, 180},
+		        {"cashandcashequivalentsatendofyear", "Cash", "Cash & Equivalents", "Balance Sheet", 2, 180},
+		        {"cashequivalents", "Cash", "Cash & Equivalents", "Balance Sheet", 2, 180},
+		        {"shortterminvestments", "ShortTermInvestments", "Short-Term Investments", "Balance Sheet", 2, 190},
+		        {"marketablesecurities", "ShortTermInvestments", "Short-Term Investments", "Balance Sheet", 2, 190},
+		        {"currentinvestments", "ShortTermInvestments", "Short-Term Investments", "Balance Sheet", 2, 190},
+		        {"shortterminvestment", "ShortTermInvestments", "Short-Term Investments", "Balance Sheet", 2, 190},
+		        {"currentmarketablesecurities", "ShortTermInvestments", "Short-Term Investments", "Balance Sheet", 2, 190},
+		        {"othershortterminvestments", "ShortTermInvestments", "Short-Term Investments", "Balance Sheet", 2, 190},
+		        {"accountsreceivable", "AccountsReceivable", "Accounts Receivable", "Balance Sheet", 2, 200},
+		        {"tradereceivables", "AccountsReceivable", "Accounts Receivable", "Balance Sheet", 2, 200},
+		        {"receivables", "AccountsReceivable", "Accounts Receivable", "Balance Sheet", 2, 200},
+		        {"accountsreceivablenet", "AccountsReceivable", "Accounts Receivable", "Balance Sheet", 2, 200},
+		        {"tradeandotherreceivables", "AccountsReceivable", "Accounts Receivable", "Balance Sheet", 2, 200},
+		        {"tradeaccountsreceivable", "AccountsReceivable", "Accounts Receivable", "Balance Sheet", 2, 200},
+		        {"inventory", "Inventory", "Inventory", "Balance Sheet", 2, 210},
+		        {"inventories", "Inventory", "Inventory", "Balance Sheet", 2, 210},
+		        {"stock", "Inventory", "Inventory", "Balance Sheet", 2, 210},
+		        {"stocks", "Inventory", "Inventory", "Balance Sheet", 2, 210},
+		        {"currentassets", "CurrentAssets", "Current Assets", "Balance Sheet", 2, 220},
+		        {"propertyplantandequipment", "PPE", "Property, Plant & Equipment", "Balance Sheet", 2, 230},
+		        {"ppe", "PPE", "Property, Plant & Equipment", "Balance Sheet", 2, 230},
+		        {"propertyplantandequipmentnet", "PPE", "Property, Plant & Equipment", "Balance Sheet", 2, 230},
+		        {"netppe", "PPE", "Property, Plant & Equipment", "Balance Sheet", 2, 230},
+		        {"fixedassets", "PPE", "Property, Plant & Equipment", "Balance Sheet", 2, 230},
+		        {"propertyandequipment", "PPE", "Property, Plant & Equipment", "Balance Sheet", 2, 230},
+		        {"propertyandequipmentnet", "PPE", "Property, Plant & Equipment", "Balance Sheet", 2, 230},
+		        {"propertyplantequipment", "PPE", "Property, Plant & Equipment", "Balance Sheet", 2, 230},
+		        {"assets", "TotalAssets", "Total Assets", "Balance Sheet", 2, 240},
+		        {"totalassets", "TotalAssets", "Total Assets", "Balance Sheet", 2, 240},
+		        {"accountspayable", "AccountsPayable", "Accounts Payable", "Balance Sheet", 2, 250},
+		        {"tradepayables", "AccountsPayable", "Accounts Payable", "Balance Sheet", 2, 250},
+		        {"tradeandotherpayables", "AccountsPayable", "Accounts Payable", "Balance Sheet", 2, 250},
+		        {"tradeaccountspayable", "AccountsPayable", "Accounts Payable", "Balance Sheet", 2, 250},
+		        {"currentliabilities", "CurrentLiabilities", "Current Liabilities", "Balance Sheet", 2, 260},
+		        {"shorttermdebt", "ShortTermDebt", "Short-Term Debt", "Balance Sheet", 2, 270},
+		        {"currentportionoflongtermdebt", "ShortTermDebt", "Short-Term Debt", "Balance Sheet", 2, 270},
+		        {"shorttermborrowings", "ShortTermDebt", "Short-Term Debt", "Balance Sheet", 2, 270},
+		        {"currentdebt", "ShortTermDebt", "Short-Term Debt", "Balance Sheet", 2, 270},
+		        {"currentborrowings", "ShortTermDebt", "Short-Term Debt", "Balance Sheet", 2, 270},
+		        {"borrowingscurrent", "ShortTermDebt", "Short-Term Debt", "Balance Sheet", 2, 270},
+		        {"commercialpaper", "ShortTermDebt", "Short-Term Debt", "Balance Sheet", 2, 270},
+		        {"currentportionofborrowings", "ShortTermDebt", "Short-Term Debt", "Balance Sheet", 2, 270},
+		        {"shorttermloans", "ShortTermDebt", "Short-Term Debt", "Balance Sheet", 2, 270},
+		        {"longtermdebt", "LongTermDebt", "Long-Term Debt", "Balance Sheet", 2, 280},
+		        {"longtermborrowings", "LongTermDebt", "Long-Term Debt", "Balance Sheet", 2, 280},
+		        {"noncurrentborrowings", "LongTermDebt", "Long-Term Debt", "Balance Sheet", 2, 280},
+		        {"borrowingsnoncurrent", "LongTermDebt", "Long-Term Debt", "Balance Sheet", 2, 280},
+		        {"longtermdebtnoncurrent", "LongTermDebt", "Long-Term Debt", "Balance Sheet", 2, 280},
+		        {"noncurrentdebt", "LongTermDebt", "Long-Term Debt", "Balance Sheet", 2, 280},
+		        {"longtermloans", "LongTermDebt", "Long-Term Debt", "Balance Sheet", 2, 280},
+		        {"longtermdebtlesscurrentportion", "LongTermDebt", "Long-Term Debt", "Balance Sheet", 2, 280},
+		        {"debt", "TotalDebt", "Total Debt", "Balance Sheet", 2, 290},
+		        {"borrowings", "TotalDebt", "Total Debt", "Balance Sheet", 2, 290},
+		        {"totalborrowings", "TotalDebt", "Total Debt", "Balance Sheet", 2, 290},
+		        {"loansandborrowings", "TotalDebt", "Total Debt", "Balance Sheet", 2, 290},
+		        {"totaldebt", "TotalDebt", "Total Debt", "Balance Sheet", 2, 290},
+		        {"liabilities", "TotalLiabilities", "Total Liabilities", "Balance Sheet", 2, 300},
+		        {"totalliabilities", "TotalLiabilities", "Total Liabilities", "Balance Sheet", 2, 300},
+		        {"equity", "TotalEquity", "Total Equity", "Balance Sheet", 2, 310},
+		        {"shareholdersequity", "TotalEquity", "Total Equity", "Balance Sheet", 2, 310},
+		        {"stockholdersequity", "TotalEquity", "Total Equity", "Balance Sheet", 2, 310},
+		        {"shareholdersfunds", "TotalEquity", "Total Equity", "Balance Sheet", 2, 310},
+		        {"equityattributabletoownersoftheparent", "TotalEquity", "Total Equity", "Balance Sheet", 2, 310},
+		        {"networth", "TotalEquity", "Total Equity", "Balance Sheet", 2, 310},
+		        {"ownersequity", "TotalEquity", "Total Equity", "Balance Sheet", 2, 310},
+		        {"equityattributabletoshareholders", "TotalEquity", "Total Equity", "Balance Sheet", 2, 310},
+		        {"commonshareholdersequity", "TotalEquity", "Total Equity", "Balance Sheet", 2, 310},
+		        {"totalequity", "TotalEquity", "Total Equity", "Balance Sheet", 2, 310},
+		        {"retainedearnings", "RetainedEarnings", "Retained Earnings", "Balance Sheet", 2, 320},
+		        {"accumulatedprofits", "RetainedEarnings", "Retained Earnings", "Balance Sheet", 2, 320},
+		        {"operatingcashflow", "OperatingCashFlow", "Operating Cash Flow", "Cash Flow Statement", 3, 330},
+		        {"cashfromoperations", "OperatingCashFlow", "Operating Cash Flow", "Cash Flow Statement", 3, 330},
+		        {"cashfromoperatingactivities", "OperatingCashFlow", "Operating Cash Flow", "Cash Flow Statement", 3, 330},
+		        {"cashprovidedbyoperatingactivities", "OperatingCashFlow", "Operating Cash Flow", "Cash Flow Statement", 3, 330},
+		        {"cashflowfromoperatingactivities", "OperatingCashFlow", "Operating Cash Flow", "Cash Flow Statement", 3, 330},
+		        {"cashflowsfromoperatingactivities", "OperatingCashFlow", "Operating Cash Flow", "Cash Flow Statement", 3, 330},
+		        {"cashgeneratedfromoperatingactivities", "OperatingCashFlow", "Operating Cash Flow", "Cash Flow Statement", 3, 330},
+		        {"ocf", "OperatingCashFlow", "Operating Cash Flow", "Cash Flow Statement", 3, 330},
+		        {"cashprovidedbyusedinoperatingactivities", "OperatingCashFlow", "Operating Cash Flow", "Cash Flow Statement", 3, 330},
+		        {"cashflowfromoperations", "OperatingCashFlow", "Operating Cash Flow", "Cash Flow Statement", 3, 330},
+		        {"cashinflowfromoperatingactivities", "OperatingCashFlow", "Operating Cash Flow", "Cash Flow Statement", 3, 330},
+		        {"operatingactivities", "OperatingCashFlow", "Operating Cash Flow", "Cash Flow Statement", 3, 330},
+		        {"cashfromusedinoperatingactivities", "OperatingCashFlow", "Operating Cash Flow", "Cash Flow Statement", 3, 330},
+		        {"capitalexpenditure", "CapitalExpenditure", "Capital Expenditure", "Cash Flow Statement", 3, 340},
+		        {"capitalexpenditures", "CapitalExpenditure", "Capital Expenditure", "Cash Flow Statement", 3, 340},
+		        {"capex", "CapitalExpenditure", "Capital Expenditure", "Cash Flow Statement", 3, 340},
+		        {"purchasesofpropertyplantandequipment", "CapitalExpenditure", "Capital Expenditure", "Cash Flow Statement", 3, 340},
+		        {"purchaseofpropertyplantandequipment", "CapitalExpenditure", "Capital Expenditure", "Cash Flow Statement", 3, 340},
+		        {"paymentsforpropertyplantandequipment", "CapitalExpenditure", "Capital Expenditure", "Cash Flow Statement", 3, 340},
+		        {"additionstopropertyplantandequipment", "CapitalExpenditure", "Capital Expenditure", "Cash Flow Statement", 3, 340},
+		        {"paymentsforacquisitionofpropertyplantandequipment", "CapitalExpenditure", "Capital Expenditure", "Cash Flow Statement", 3, 340},
+		        {"purchaseoffixedassets", "CapitalExpenditure", "Capital Expenditure", "Cash Flow Statement", 3, 340},
+		        {"purchasesofpropertyandequipment", "CapitalExpenditure", "Capital Expenditure", "Cash Flow Statement", 3, 340},
+		        {"purchaseofpropertyandequipment", "CapitalExpenditure", "Capital Expenditure", "Cash Flow Statement", 3, 340},
+		        {"freecashflow", "FreeCashFlow", "Free Cash Flow", "Cash Flow Statement", 3, 350},
+		        {"fcf", "FreeCashFlow", "Free Cash Flow", "Cash Flow Statement", 3, 350},
+		        {"cashusedininvestingactivities", "InvestingCashFlow", "Investing Cash Flow", "Cash Flow Statement", 3, 360},
+		        {"investingcashflow", "InvestingCashFlow", "Investing Cash Flow", "Cash Flow Statement", 3, 360},
+		        {"cashfrominvesting", "InvestingCashFlow", "Investing Cash Flow", "Cash Flow Statement", 3, 360},
+		        {"cashfrominvestingactivities", "InvestingCashFlow", "Investing Cash Flow", "Cash Flow Statement", 3, 360},
+		        {"cashflowfrominvestingactivities", "InvestingCashFlow", "Investing Cash Flow", "Cash Flow Statement", 3, 360},
+		        {"cashflowsfrominvestingactivities", "InvestingCashFlow", "Investing Cash Flow", "Cash Flow Statement", 3, 360},
+		        {"cashprovidedbyusedininvestingactivities", "InvestingCashFlow", "Investing Cash Flow", "Cash Flow Statement", 3, 360},
+		        {"investingactivities", "InvestingCashFlow", "Investing Cash Flow", "Cash Flow Statement", 3, 360},
+		        {"cashfromusedininvestingactivities", "InvestingCashFlow", "Investing Cash Flow", "Cash Flow Statement", 3, 360},
+		        {"cashusedinfinancingactivities", "FinancingCashFlow", "Financing Cash Flow", "Cash Flow Statement", 3, 370},
+		        {"financingcashflow", "FinancingCashFlow", "Financing Cash Flow", "Cash Flow Statement", 3, 370},
+		        {"cashfromfinancing", "FinancingCashFlow", "Financing Cash Flow", "Cash Flow Statement", 3, 370},
+		        {"cashfromfinancingactivities", "FinancingCashFlow", "Financing Cash Flow", "Cash Flow Statement", 3, 370},
+		        {"cashflowfromfinancingactivities", "FinancingCashFlow", "Financing Cash Flow", "Cash Flow Statement", 3, 370},
+		        {"cashflowsfromfinancingactivities", "FinancingCashFlow", "Financing Cash Flow", "Cash Flow Statement", 3, 370},
+		        {"cashprovidedbyusedinfinancingactivities", "FinancingCashFlow", "Financing Cash Flow", "Cash Flow Statement", 3, 370},
+		        {"financingactivities", "FinancingCashFlow", "Financing Cash Flow", "Cash Flow Statement", 3, 370},
+		        {"cashfromusedinfinancingactivities", "FinancingCashFlow", "Financing Cash Flow", "Cash Flow Statement", 3, 370},
+		        {"dividendspaid", "DividendsPaid", "Dividends Paid", "Cash Flow Statement", 3, 380},
+		        {"dividends", "DividendsPaid", "Dividends Paid", "Cash Flow Statement", 3, 380},
+		        {"paymentsofdividends", "DividendsPaid", "Dividends Paid", "Cash Flow Statement", 3, 380},
+		        {"cashdividendspaid", "DividendsPaid", "Dividends Paid", "Cash Flow Statement", 3, 380},
+		        {"dividendspaidtoshareholders", "DividendsPaid", "Dividends Paid", "Cash Flow Statement", 3, 380},
+		        {"dividendpaid", "DividendsPaid", "Dividends Paid", "Cash Flow Statement", 3, 380},
+		        {"repurchaseofcommonstock", "ShareRepurchases", "Share Buybacks", "Cash Flow Statement", 3, 390},
+		        {"sharerepurchases", "ShareRepurchases", "Share Buybacks", "Cash Flow Statement", 3, 390},
+		        {"buybacks", "ShareRepurchases", "Share Buybacks", "Cash Flow Statement", 3, 390},
+		        {"sharebuybacks", "ShareRepurchases", "Share Buybacks", "Cash Flow Statement", 3, 390},
+		        {"repurchasesofcommonstock", "ShareRepurchases", "Share Buybacks", "Cash Flow Statement", 3, 390},
+		        {"purchaseoftreasuryshares", "ShareRepurchases", "Share Buybacks", "Cash Flow Statement", 3, 390},
+		        {"repurchaseofshares", "ShareRepurchases", "Share Buybacks", "Cash Flow Statement", 3, 390},
+		        {"purchaseoftreasurystock", "ShareRepurchases", "Share Buybacks", "Cash Flow Statement", 3, 390},
+		        {"commonstockrepurchased", "ShareRepurchases", "Share Buybacks", "Cash Flow Statement", 3, 390}
+		        })
+		in
+		    Source
+	lineageTag: 75665a08-675f-52c7-b6f2-0018dc52eec3
+	queryGroup: 'Data Preparation'
+
+	annotation PBI_ResultType = Table
+
+/// Reads every CSV in DataFolder and turns it into Company / Year / Line Item / Value rows.
+expression FinancialsStaging =
+		let
+		    // ---------- helpers ----------
+		    Normalize = (t as any) as text =>
+		        Text.Select(Text.Lower(if t = null then "" else Text.From(t)), {"a".."z", "0".."9"}),
+
+		    // Finds a 4-digit year (19xx / 20xx) inside a header such as "2024", "FY2024", "31-12-2024".
+		    GetYear = (v as any) as nullable number =>
+		        let
+		            s = if v = null then "" else Text.From(v),
+		            n = Text.Length(s),
+		            pieces = if n < 4 then {} else List.Transform({0..n - 4}, each Text.Middle(s, _, 4)),
+		            years = List.Select(pieces, each (Text.StartsWith(_, "19") or Text.StartsWith(_, "20"))
+		                and Text.Length(Text.Select(_, {"0".."9"})) = 4)
+		        in
+		            if List.IsEmpty(years) then null else Number.From(List.First(years)),
+
+		    // "1,234.5" -> 1234.5 ; "(1,234)" -> -1234 ; "$ 12" -> 12 ; "-", "n/a", "" -> null
+		    ParseNumber = (v as any) as nullable number =>
+		        let
+		            s = if v = null then "" else Text.Trim(Text.From(v)),
+		            isNegative = Text.Contains(s, "(") and Text.Contains(s, ")"),
+		            cleaned = Text.Select(s, {"0".."9", ".", "-"}),
+		            parsed = if cleaned = "" or cleaned = "-" or cleaned = "." then null
+		                     else try Number.FromText(cleaned, "en-US") otherwise null
+		        in
+		            if parsed = null then null else if isNegative then -Number.Abs(parsed) else parsed,
+
+		    // Label -> candidate lookup keys (full label, label before "(", common prefixes removed)
+		    Prefixes = {{"total", 1}, {"less", 1}, {"add", 1}, {"net", 8}},
+		    StripOnce = (k as text) as nullable text =>
+		        let
+		            hits = List.Select(Prefixes, (p) => Text.StartsWith(k, p{0}) and Text.Length(k) - Text.Length(p{0}) >= p{1})
+		        in
+		            if List.IsEmpty(hits) then null else Text.Middle(k, Text.Length(hits{0}{0})),
+		    Expand = (key as text) as list =>
+		        List.Generate(
+		            () => [i = 0, k = key],
+		            (s) => s[k] <> null and s[i] <= 3,
+		            (s) => [i = s[i] + 1, k = StripOnce(s[k])],
+		            (s) => s[k]),
+		    Candidates = (label as text) as list =>
+		        List.Combine({Expand(Normalize(label)), Expand(Normalize(Text.BeforeDelimiter(label, "(")))}),
+
+		    Map = #"Line Item Map",
+		    MapLookup = Record.FromList(
+		        Table.ToRecords(Table.RemoveColumns(Map, {"Synonym"})),
+		        List.Transform(Map[Synonym], Text.From)),
+		    FindMetric = (label as text) as nullable record =>
+		        List.First(List.RemoveNulls(List.Transform(Candidates(label), each Record.FieldOrDefault(MapLookup, _, null))), null),
+
+		    // ---------- parse one CSV file into long format ----------
+		    ParseFile = (content as binary) as table =>
+		        let
+		            Raw = Csv.Document(content, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		            Rows = Table.ToRows(Raw),
+		            CountYears = (values as list) as number => List.Count(List.Select(values, each GetYear(_) <> null)),
+		            HeaderYears = if List.IsEmpty(Rows) then 0 else CountYears(List.Skip(Rows{0}, 1)),
+		            FirstColumnYears = if List.IsEmpty(Rows) then 0 else CountYears(List.Skip(List.Transform(Rows, each _{0}), 1)),
+		            // Years across the top (normal) or years down the first column (transposed) - detected automatically
+		            Oriented = if HeaderYears >= FirstColumnYears then Rows else Table.ToRows(Table.Transpose(Raw)),
+		            Header = if List.IsEmpty(Oriented) then {} else Oriented{0},
+		            YearByColumn = List.Transform(Header, GetYear),
+		            YearColumns = List.Select(List.Positions(Header), each _ > 0 and YearByColumn{_} <> null),
+		            Body = List.Skip(Oriented, 1),
+		            Lines = Table.FromRecords(
+		                List.Transform(List.Positions(Body), (i) =>
+		                    let
+		                        cells = Body{i},
+		                        label = Text.Trim(if cells{0} = null then "" else Text.From(cells{0})),
+		                        m = if label = "" then null else FindMetric(label)
+		                    in
+		                        [RowIndex = i, Label = label, Cells = cells, MapRow = m,
+		                         CtxStatement = if m = null then null else m[Statement],
+		                         CtxStatementOrder = if m = null then null else m[#"Statement Order"],
+		                         CtxSort = if m = null then null else m[#"Sort Order"]]),
+		                type table [RowIndex = number, Label = text, Cells = list, MapRow = any,
+		                            CtxStatement = any, CtxStatementOrder = any, CtxSort = any]),
+		            NonEmpty = Table.SelectRows(Lines, each [Label] <> ""),
+		            // Unrecognised rows inherit the statement of the closest recognised row above them
+		            Filled = Table.FillDown(NonEmpty, {"CtxStatement", "CtxStatementOrder", "CtxSort"}),
+		            Described = Table.AddColumn(Filled, "Info", each
+		                if [MapRow] <> null then [MapRow]
+		                else [Metric = [Label], #"Line Item" = [Label],
+		                      Statement = if [CtxStatement] = null then "Other" else [CtxStatement],
+		                      #"Statement Order" = if [CtxStatementOrder] = null then 9 else [CtxStatementOrder],
+		                      #"Sort Order" = if [CtxSort] = null then 995 else [CtxSort] + 5]),
+		            WithValues = Table.AddColumn(Described, "Values", (r) =>
+		                List.Transform(YearColumns, (c) =>
+		                    [Year = YearByColumn{c}, Value = ParseNumber(if c < List.Count(r[Cells]) then r[Cells]{c} else null)])),
+		            Slim = Table.SelectColumns(WithValues, {"RowIndex", "Info", "Values"}),
+		            ExpandedInfo = Table.ExpandRecordColumn(Slim, "Info",
+		                {"Metric", "Line Item", "Statement", "Statement Order", "Sort Order"}),
+		            ExpandedList = Table.ExpandListColumn(ExpandedInfo, "Values"),
+		            ExpandedValues = Table.ExpandRecordColumn(ExpandedList, "Values", {"Year", "Value"}),
+		            Result = Table.SelectRows(ExpandedValues, each [Year] <> null and [Value] <> null)
+		        in
+		            Result,
+
+		    // ---------- every CSV in the folder = one company ----------
+		    Files = Folder.Files(DataFolder),
+		    CsvFiles = Table.SelectRows(Files, each Text.Lower([Extension]) = ".csv"
+		        and not Text.StartsWith([Name], "~") and not Text.StartsWith([Name], "_")),
+		    WithCompany = Table.AddColumn(CsvFiles, "Company", each
+		        Text.Trim(Text.Replace(Text.BeforeDelimiter([Name], ".", {0, RelativePosition.FromEnd}), "_", " ")), type text),
+		    Parsed = Table.AddColumn(WithCompany, "Data", each ParseFile([Content])),
+		    Selected = Table.SelectColumns(Parsed, {"Company", "Data"}),
+		    Combined = Table.ExpandTableColumn(Selected, "Data",
+		        {"RowIndex", "Metric", "Line Item", "Statement", "Statement Order", "Sort Order", "Year", "Value"}),
+
+		    // ---------- if a line item appears twice for the same year, the first one in the file wins ----------
+		    Sorted = Table.Buffer(Table.Sort(Combined, {{"Company", Order.Ascending}, {"RowIndex", Order.Ascending}})),
+		    Grouped = Table.Group(Sorted, {"Company", "Year", "Metric"}, {{"First", each Table.First(_), type record}}),
+		    Deduped = Table.ExpandRecordColumn(Table.SelectColumns(Grouped, {"First"}), "First",
+		        {"Company", "Year", "Metric", "Line Item", "Statement", "Statement Order", "Sort Order", "Value"}),
+
+		    // ---------- one sort position per line item (needed for "sort by column") ----------
+		    SortPerItem = Table.Group(Deduped, {"Line Item"}, {{"Item Sort", each List.Min([Sort Order]), type number}}),
+		    Joined = Table.NestedJoin(Deduped, {"Line Item"}, SortPerItem, {"Line Item"}, "S", JoinKind.LeftOuter),
+		    WithSort = Table.ExpandTableColumn(Table.RemoveColumns(Joined, {"Sort Order"}), "S", {"Item Sort"}, {"Sort Order"}),
+		    Typed = Table.TransformColumnTypes(WithSort, {
+		        {"Company", type text}, {"Year", Int64.Type}, {"Metric", type text}, {"Line Item", type text},
+		        {"Statement", type text}, {"Statement Order", Int64.Type}, {"Sort Order", Int64.Type}, {"Value", type number}})
+		in
+		    Typed
+	lineageTag: ad16bb02-f16d-5c12-a811-1ae9d9827842
+	queryGroup: 'Data Preparation'
+
+	annotation PBI_ResultType = Table
