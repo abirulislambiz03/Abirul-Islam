@@ -1,6 +1,3 @@
-# Abirul-Islam
-Business Analyst
-
 ## Project: Automated Annual Report KPI Dashboard (Power BI)
 
 Drop an annual report's financial statements into a folder as a CSV, click **Refresh**, and the same
